@@ -42,8 +42,12 @@ type
     OutputDirectory: string;
     IgnoredModules: string;
     PatternFile: string;
+    // Optional: a scan stops between modules and regions once this flag becomes True.
+    CancelFlag: PBoolean;
     class function Default: TNativeMirrorOptions; static;
   end;
+
+function NativeMirrorCancelled(const AOptions: TNativeMirrorOptions): Boolean;
 
 implementation
 
@@ -72,6 +76,12 @@ begin
   Result.OutputDirectory := '';
   Result.IgnoredModules := '';
   Result.PatternFile := '';
+  Result.CancelFlag := nil;
+end;
+
+function NativeMirrorCancelled(const AOptions: TNativeMirrorOptions): Boolean;
+begin
+  Result := (AOptions.CancelFlag <> nil) and AOptions.CancelFlag^;
 end;
 
 end.

@@ -322,7 +322,7 @@ begin
       ProcessReport.EnsureExportsMap;
     for ModuleBase in Modules do
     begin
-      if not IsProcessRunning(FProcessHandle) then
+      if (not IsProcessRunning(FProcessHandle)) or NativeMirrorCancelled(FOptions) then
         Break;
       Inc(Result);
       ModuleData := TNativeMirrorModuleData.Create(FProcessHandle, ModuleBase, True, FOptions.UseCache);
@@ -404,7 +404,7 @@ begin
     StartTick := GetTickCount;
     for ModuleBase in Modules do
     begin
-      if not IsProcessRunning(FProcessHandle) then
+      if (not IsProcessRunning(FProcessHandle)) or NativeMirrorCancelled(FOptions) then
         Break;
       Inc(Result);
       ModuleData := TNativeMirrorModuleData.Create(FProcessHandle, ModuleBase, True, FOptions.UseCache);
@@ -452,7 +452,7 @@ begin
     Emit('Scanning workingset: ' + IntToStr(Regions.Count) + ' memory regions.');
     for Region in Regions do
     begin
-      if not IsProcessRunning(FProcessHandle) then
+      if (not IsProcessRunning(FProcessHandle)) or NativeMirrorCancelled(FOptions) then
         Break;
       Inc(Result);
       Scanner := TNativeMirrorWorkingSetScanner.Create(FReader, Details, Region, FOptions, ProcessReport, FMatcher);
@@ -508,7 +508,7 @@ begin
     ThreadIds.Sort;
     for Tid in ThreadIds do
     begin
-      if not IsProcessRunning(FProcessHandle) then Break;
+      if (not IsProcessRunning(FProcessHandle)) or NativeMirrorCancelled(FOptions) then Break;
       Info := Threads[Tid];
       if not Info.IsFilled then Continue;
       Scanner := TNativeMirrorThreadScanner.Create(FProcessHandle, FIsReflection, ProcessReport.IsManaged, Info, ProcessReport.ModulesInfo, ProcessReport.ExportsMap, FSymbols);
@@ -655,6 +655,8 @@ begin
         end;
       end;
     end;
+    if NativeMirrorCancelled(FOptions) then
+      raise Exception.Create('Scan cancelled');
     if (ModulesScanned = 0) and (RegionsScanned = 0) and (IatsScanned = 0) and (ThreadsScanned = 0) then
     begin
       if Errors = '' then

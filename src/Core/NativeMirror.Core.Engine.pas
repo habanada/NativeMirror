@@ -374,11 +374,15 @@ begin
       if not Options.Quiet then
         Message(nmEngineError, '[ERROR] ' + E.Message);
       try
-        ErrorDumper := TNativeMirrorResultsDumper.Create(ExpandOutputDir(Options.OutputDirectory), Options.Quiet);
-        try
-          ErrorDumper.DumpJsonErrorReport(Options.Pid, E.Message, Options.ResultsFilter);
-        finally
-          ErrorDumper.Free;
+        // "don't dump any files" also means no error report directory
+        if Options.OutputFilter <> nmOutNoDir then
+        begin
+          ErrorDumper := TNativeMirrorResultsDumper.Create(ExpandOutputDir(Options.OutputDirectory), Options.Quiet);
+          try
+            ErrorDumper.DumpJsonErrorReport(Options.Pid, E.Message, Options.ResultsFilter);
+          finally
+            ErrorDumper.Free;
+          end;
         end;
       except
         on DumpError: Exception do
